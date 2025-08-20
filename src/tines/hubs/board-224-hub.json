@@ -1,0 +1,355 @@
+{
+  "schema_version": 23,
+  "standard_lib_version": 63,
+  "action_runtime_version": 15,
+  "name": "BOARD 224 [HUB]",
+  "description": null,
+  "guid": "b9dd3243041a93f9020f99274effd131",
+  "slug": "board_224_hub",
+  "agents": [
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "BOARD ISSUES SEARCH REQUEST",
+      "disabled": false,
+      "description": null,
+      "guid": "f0ae420d0d87d34427815a7a7d312d15",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:2a72e7888feebb57fe2bb3cd1dfb0e6a",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/webhook/search-board-issues/inbox",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": "=JSON_PARSE(find_team_configs.data)"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": []
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "BOARD ON HOLD ISSUES SEARCH REQUEST",
+      "disabled": false,
+      "description": null,
+      "guid": "445a69e84d65e520697e7c11b4cc5663",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:2a72e7888feebb57fe2bb3cd1dfb0e6a",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/webhook/search-board-on-hold-issues/inbox",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": "=JSON_PARSE(find_team_configs.data)"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "GET CONFIGS RESOURCE",
+      "disabled": false,
+      "description": null,
+      "guid": "11517930c25e1ac4aa201561db31ca2c",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:7b37e4dae1c3fe34d14d3455dd6f7636",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/api/v1/global_resources/190432",
+        "content_type": "application_json",
+        "method": "get",
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.tines_api_key>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 10,
+        "time_saved_unit": "seconds"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": []
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "FIND TEAM CONFIGS",
+      "disabled": false,
+      "description": null,
+      "guid": "bf35aaeae8e70ad819b4e31c960be7db",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:659b125fba46814f92f8e3153351f5bd",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "data": "=FIND(JSON_PARSE(get_configs_resource.body.value), LAMBDA(object, object.jira_board_id = 224))"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "GET CONFIGS RESOURCE",
+      "disabled": false,
+      "description": null,
+      "guid": "d1e9732fa104a3cb76db80277a5fe7ce",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:7b37e4dae1c3fe34d14d3455dd6f7636",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/api/v1/global_resources/190432",
+        "content_type": "application_json",
+        "method": "get",
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.tines_api_key>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 10,
+        "time_saved_unit": "seconds"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": []
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "FIND TEAM CONFIGS",
+      "disabled": false,
+      "description": null,
+      "guid": "aa1fa02a912a14278ab43d97d7a2e89e",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:659b125fba46814f92f8e3153351f5bd",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "data": "=FIND(JSON_PARSE(get_configs_resource.body.value), LAMBDA(object, object.jira_board_id = 224))"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "BOARD PLANS SEARCH REQUEST",
+      "disabled": false,
+      "description": null,
+      "guid": "755e1c40535d199452e51a3fbdd8154d",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:2a72e7888feebb57fe2bb3cd1dfb0e6a",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/webhook/search-board-plans/inbox",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": "=JSON_PARSE(find_team_configs.data)"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": []
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "GET CONFIGS RESOURCE",
+      "disabled": false,
+      "description": null,
+      "guid": "5458e7103b80438bb423653f29bbd11f",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:7b37e4dae1c3fe34d14d3455dd6f7636",
+      "options": {
+        "url": "https://rough-sun-7350.tines.com/api/v1/global_resources/190432",
+        "content_type": "application_json",
+        "method": "get",
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.tines_api_key>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 10,
+        "time_saved_unit": "seconds"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": []
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "FIND TEAM CONFIGS",
+      "disabled": false,
+      "description": null,
+      "guid": "c373a0af7f408037429dd2120c19d90c",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:659b125fba46814f92f8e3153351f5bd",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "data": "=FIND(JSON_PARSE(get_configs_resource.body.value), LAMBDA(object, object.jira_board_id = 224))"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    }
+  ],
+  "diagram_notes": [
+    {
+      "content": "Daily Sprint Report: Every day this routine finds the Team's Sprint Issues, and asks each assignee to complete the \"Issue Status Report\".",
+      "position": [
+        210,
+        105
+      ],
+      "guid": "3e1c8cad518b26d3f4ad1c66a728786a",
+      "width": 570
+    }
+  ],
+  "links": [
+    {
+      "source": 2,
+      "receiver": 3
+    },
+    {
+      "source": 3,
+      "receiver": 1
+    },
+    {
+      "source": 4,
+      "receiver": 5
+    },
+    {
+      "source": 5,
+      "receiver": 0
+    },
+    {
+      "source": 7,
+      "receiver": 8
+    },
+    {
+      "source": 8,
+      "receiver": 6
+    }
+  ],
+  "diagram_layout": "{\"f0ae420d0d87d34427815a7a7d312d15\":[225,345],\"445a69e84d65e520697e7c11b4cc5663\":[570,345],\"11517930c25e1ac4aa201561db31ca2c\":[570,195],\"bf35aaeae8e70ad819b4e31c960be7db\":[570,270],\"d1e9732fa104a3cb76db80277a5fe7ce\":[225,195],\"aa1fa02a912a14278ab43d97d7a2e89e\":[225,270],\"755e1c40535d199452e51a3fbdd8154d\":[915,345],\"5458e7103b80438bb423653f29bbd11f\":[915,195],\"c373a0af7f408037429dd2120c19d90c\":[915,270]}",
+  "send_to_story_enabled": false,
+  "entry_agent_guid": null,
+  "exit_agent_guids": [],
+  "exit_agent_guid": null,
+  "api_entry_action_guids": [],
+  "api_exit_action_guids": [],
+  "keep_events_for": 604800,
+  "reporting_status": true,
+  "send_to_story_access": null,
+  "story_library_metadata": {},
+  "parent_only_send_to_story": false,
+  "monitor_failures": false,
+  "send_to_stories": [],
+  "synchronous_webhooks_enabled": false,
+  "send_to_story_access_source": 0,
+  "send_to_story_skill_use_requires_confirmation": true,
+  "pages": [],
+  "tags": [],
+  "time_saved_unit": "minutes",
+  "time_saved_value": 0,
+  "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:b9dd3243041a93f9020f99274effd131",
+  "integration_product": null,
+  "integration_vendor": null,
+  "llm_product_instructions": "",
+  "exported_at": "2024-11-07T13:01:51Z",
+  "icon": ":jira:",
+  "integrations": []
+}

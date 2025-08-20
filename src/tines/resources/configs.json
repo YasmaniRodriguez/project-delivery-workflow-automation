@@ -1,0 +1,82 @@
+[
+  {
+    "project": "ITPS",
+    "jira_team_id": "Squad Finance & Fraud",
+    "jira_board_id": 150,
+    "slack_team_channel_id": "C06HDFJNWSU",
+    "slack_coordinators_channel_id": "C06SSPPG6J1",
+    "issue_types": [
+      "Enabler",
+      "Task",
+      "Bug",
+      "User Story",
+      "[IT]Test Case Design",
+      "[IT]Test Case Execution"
+    ],
+    "issue_statuses": [
+      "Ready for Dev",
+      "In Progress",
+      "In Code Review",
+      "Ready for QA",
+      "IN QA",
+      "Resolved",
+      "TO DEPLOY"
+    ],
+    "on_hold_ranks": {
+      "min": 2,
+      "max": 5
+    }
+  },
+  {
+    "project": "ITPS",
+    "jira_team_id": "Squad Limepay",
+    "jira_board_id": 166,
+    "slack_team_channel_id": "C06H6EUNQLQ",
+    "slack_coordinators_channel_id": "C075V145J5V",
+    "issue_types": [
+      "Enabler",
+      "Task",
+      "Bug",
+      "User Story",
+      "[IT]Test Case Design",
+      "[IT]Test Case Execution",
+      "Integration"
+    ],
+    "issue_statuses": [
+      "Ready for Dev",
+      "In Progress",
+      "In Code Review",
+      "Ready for QA",
+      "IN QA",
+      "Resolved",
+      "TO DEPLOY"
+    ],
+    "on_hold_ranks": {
+      "min": 15,
+      "max": 30
+    }
+  },
+  {
+    "project": "ITCA",
+    "jira_team_id": "0a327f7d-7604-44f4-9a63-a975f389cb28",
+    "jira_board_id": 224,
+    "slack_team_channel_id": "G019Y4J2FNZ",
+    "slack_coordinators_channel_id": "C07RGPXG96F",
+    "issue_types": [
+      "Story",
+      "Task",
+      "Sub-task"
+    ],
+    "issue_statuses": [
+      "To Do",
+      "In Progress",
+      "Ready for Review",
+      "In review",
+      "Ready to Deploy"
+    ],
+    "on_hold_ranks": {
+      "min": 2,
+      "max": 5
+    }
+  }
+]

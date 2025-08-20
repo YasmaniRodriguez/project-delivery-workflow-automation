@@ -1,0 +1,986 @@
+{
+  "schema_version": 23,
+  "standard_lib_version": 63,
+  "action_runtime_version": 15,
+  "name": "INCIDENTS [INBOX]",
+  "description": null,
+  "guid": "5a0b4f2c04f4bbeccf6be8dfc4694907",
+  "slug": "incidents_inbox",
+  "agents": [
+    {
+      "type": "Agents::WebhookAgent",
+      "name": "Receive Jira Ticket Webhook",
+      "disabled": false,
+      "description": null,
+      "guid": "98b8ea18306f7c6e0408c36f0579fc58",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "path": "limepay-incident",
+        "secret": "inbox",
+        "verbs": "post"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Create Issue in Jira",
+      "disabled": false,
+      "description": null,
+      "guid": "4b7fc12f0efb5d4b9ba3abaf18ded56e",
+      "origin_story_identifier": "cloud:d521f765a49c72507257a2620612ee96:137cd384e3cc8f692444ba621b0e8c8d",
+      "options": {
+        "url": "https://directa24.atlassian.net/rest/api/2/issue",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": {
+          "fields": {
+            "project": {
+              "key": "ITPS"
+            },
+            "issuetype": {
+              "name": "User Story"
+            },
+            "customfield_10269": {
+              "id": "<<parse_incident.requester_team>>"
+            },
+            "customfield_10091": {
+              "id": "<<parse_incident.squad>>"
+            },
+            "components": [
+              {
+                "name": "limepay-incident"
+              }
+            ],
+            "customfield_10506": {
+              "id": "<<parse_incident.project>>"
+            },
+            "priority": {
+              "name": "<<parse_incident.priority>>"
+            },
+            "description": "<<parse_incident.description>>",
+            "summary": "<<parse_incident.summary>>",
+            "customfield_10103": {
+              "id": "<<parse_incident.market>>"
+            },
+            "customfield_10114": [
+              {
+                "id": "<<parse_incident.country>>"
+              }
+            ]
+          },
+          "update": {
+            "issuelinks": [
+              {
+                "add": {
+                  "type": {
+                    "name": "Problem/Incident",
+                    "inward": "is caused by",
+                    "outward": "causes"
+                  },
+                  "inwardIssue": {
+                    "key": "<<parse_incident.key>>"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "basic_auth": [
+          "<<CREDENTIAL.jira_delivery_username>>",
+          "<<CREDENTIAL.jira_delivery_api_token>>"
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Is LimePay's incident",
+      "disabled": false,
+      "description": "If the ticket is an Finance's Incident",
+      "guid": "2145315e4f4a1585e23cd272e28afbfc",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "[Lpy]Incidents",
+            "path": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10010.requestType.name>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "PARSE INCIDENT",
+      "disabled": false,
+      "description": null,
+      "guid": "855c9f3a804f901c9455b1c789c7a4b8",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "key": "<<receive_jira_ticket_webhook.body.issue.key>>",
+          "summary": "<<receive_jira_ticket_webhook.body.issue.fields.summary>>",
+          "description": "<<receive_jira_ticket_webhook.body.issue.fields.description>>",
+          "priority": "<<receive_jira_ticket_webhook.body.issue.fields.priority.name>>",
+          "market": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10103.id>>",
+          "country": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10114[0].id>>",
+          "project": "11527",
+          "squad": "11620",
+          "requester_team": "<<set_requester_team.output>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Send Slack Message",
+      "disabled": false,
+      "description": null,
+      "guid": "f5dc75284ec58cfd1dc41db470f94c9a",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:6e28c48cbf25c5f07da3cef60510240a",
+      "options": {
+        "url": "https://slack.com/api/chat.postMessage",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": {
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "Hi there, I've just created an IT ticket for a LimePay's Incident."
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*<https://directa24.atlassian.net/browse/<<receive_jira_ticket_webhook.body.issue.key>>|<<receive_jira_ticket_webhook.body.issue.key>>> -> <https://directa24.atlassian.net/browse/<<create_issue_in_jira.body.key>>|<<create_issue_in_jira.body.key>>>*"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "<<receive_jira_ticket_webhook.body.issue.fields.summary>>"
+              }
+            },
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "Who is willing to take the challenge? :sunglasses:"
+              }
+            }
+          ],
+          "channel": "C06H6EUNQLQ"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.slack_delivery_bot_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::WebhookAgent",
+      "name": "Receive Jira Ticket Webhook",
+      "disabled": false,
+      "description": null,
+      "guid": "27d999eb665874fa74122dac57da3fe9",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "path": "finance-incident",
+        "secret": "inbox",
+        "verbs": "post"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "CREATE ISSUE",
+      "disabled": false,
+      "description": null,
+      "guid": "f57c7984d223075c227190449854bd16",
+      "origin_story_identifier": "cloud:d521f765a49c72507257a2620612ee96:137cd384e3cc8f692444ba621b0e8c8d",
+      "options": {
+        "url": "https://directa24.atlassian.net/rest/api/2/issue",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": {
+          "fields": {
+            "project": {
+              "key": "ITPS"
+            },
+            "issuetype": {
+              "name": "Task"
+            },
+            "customfield_10269": {
+              "id": "<<parse_incident.requester_team>>"
+            },
+            "customfield_10091": {
+              "id": "<<parse_incident.squad>>"
+            },
+            "customfield_10021": 607,
+            "components": [
+              {
+                "name": "finance-refinement"
+              },
+              {
+                "name": "finance-incident"
+              }
+            ],
+            "customfield_10506": {
+              "id": "<<parse_incident.project>>"
+            },
+            "priority": {
+              "name": "<<parse_incident.priority>>"
+            },
+            "description": "<<parse_incident.description>>\n\n*Reporter*:<<parse_incident.reporter>>\n\nComments:\n<<JOIN(get_comments, \"\\n\")>>",
+            "summary": "<<parse_incident.summary>>",
+            "customfield_10103": {
+              "id": "<<parse_incident.market>>"
+            },
+            "customfield_10114": [
+              {
+                "id": "<<parse_incident.country>>"
+              }
+            ]
+          },
+          "update": {
+            "issuelinks": [
+              {
+                "add": {
+                  "type": {
+                    "name": "Problem/Incident",
+                    "inward": "is caused by",
+                    "outward": "causes"
+                  },
+                  "inwardIssue": {
+                    "key": "<<parse_incident.key>>"
+                  }
+                }
+              }
+            ]
+          },
+          "attachment": "=JSON_PARSE(parse_incident.attachment)"
+        },
+        "basic_auth": [
+          "<<CREDENTIAL.jira_delivery_username>>",
+          "<<CREDENTIAL.jira_delivery_api_token>>"
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Is Finance's incident",
+      "disabled": false,
+      "description": "If the ticket is an Finance's Incident",
+      "guid": "74b4c35908c2aebab2436560774f9ea9",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "[Fnc]Incidents",
+            "path": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10010.requestType.name>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "GET COMMENTS",
+      "disabled": false,
+      "description": null,
+      "guid": "477a50044d91148be3c2be48002b1e20",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": "=receive_jira_ticket_webhook.body.issue.fields.comment.comments",
+        "payload": "<<LOOP.value.author.displayName>>: <<LOOP.value.body>>"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::WebhookAgent",
+      "name": "Receive Jira Ticket Webhook",
+      "disabled": false,
+      "description": null,
+      "guid": "14d25e68afc9fb61133fb66e95a66004",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "path": "fraud-incident",
+        "secret": "inbox",
+        "verbs": "post"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Is Fraud's incident",
+      "disabled": false,
+      "description": "If the ticket is an Fraud's Incident",
+      "guid": "07ac8030eae568a6a1f9873dc740004a",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "[Frd]Incidents",
+            "path": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10010.requestType.name>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "GET COMMENTS",
+      "disabled": false,
+      "description": null,
+      "guid": "7f45347cee4039b857e85178e6b22ecd",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": "=receive_jira_ticket_webhook.body.issue.fields.comment.comments",
+        "payload": "<<LOOP.value.author.displayName>>: <<LOOP.value.body>>"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Create Issue in Jira",
+      "disabled": false,
+      "description": null,
+      "guid": "572b73f49b22fec12d008cf54345d7e5",
+      "origin_story_identifier": "cloud:d521f765a49c72507257a2620612ee96:137cd384e3cc8f692444ba621b0e8c8d",
+      "options": {
+        "url": "https://directa24.atlassian.net/rest/api/2/issue",
+        "content_type": "application_json",
+        "method": "post",
+        "payload": {
+          "fields": {
+            "project": {
+              "key": "ITPS"
+            },
+            "issuetype": {
+              "name": "Enabler"
+            },
+            "customfield_10269": {
+              "id": "<<parse_incident.requester_team>>"
+            },
+            "customfield_10091": {
+              "id": "<<parse_incident.squad>>"
+            },
+            "customfield_10021": 607,
+            "components": [
+              {
+                "name": "fraud-refinement"
+              },
+              {
+                "name": "fraud-incident"
+              }
+            ],
+            "customfield_10506": {
+              "id": "<<parse_incident.project>>"
+            },
+            "priority": {
+              "name": "<<parse_incident.priority>>"
+            },
+            "description": "<<parse_incident.description>>\n\nForm Info:\n<<parse_form>>\n\nComments:\n<<JOIN(get_comments, \"\\n\")>>",
+            "summary": "<<parse_incident.summary>>",
+            "customfield_10103": {
+              "id": "<<parse_incident.market>>"
+            },
+            "customfield_10114": [
+              {
+                "id": "<<parse_incident.country>>"
+              }
+            ]
+          },
+          "update": {
+            "issuelinks": [
+              {
+                "add": {
+                  "type": {
+                    "name": "Problem/Incident",
+                    "inward": "is caused by",
+                    "outward": "causes"
+                  },
+                  "inwardIssue": {
+                    "key": "<<parse_incident.key>>"
+                  }
+                }
+              }
+            ]
+          },
+          "attachment": "=JSON_PARSE(parse_incident.attachment)"
+        },
+        "basic_auth": [
+          "<<CREDENTIAL.jira_delivery_username>>",
+          "<<CREDENTIAL.jira_delivery_api_token>>"
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "PARSE INCIDENT",
+      "disabled": false,
+      "description": null,
+      "guid": "5f1796b62f1d5503a6cedd16f5c09728",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "key": "<<receive_jira_ticket_webhook.body.issue.key>>",
+          "summary": "<<receive_jira_ticket_webhook.body.issue.fields.summary>>",
+          "description": "<<receive_jira_ticket_webhook.body.issue.fields.description>>",
+          "priority": "<<receive_jira_ticket_webhook.body.issue.fields.priority.name>>",
+          "market": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10103.id>>",
+          "country": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10114[0].id>>",
+          "project": "11390",
+          "squad": "11618",
+          "requester_team": "<<set_requester_team.output>>",
+          "attachment": "<<receive_jira_ticket_webhook.body.issue.fields.attachment>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::RunScriptAgent",
+      "name": "SET REQUESTER TEAM",
+      "disabled": false,
+      "description": "",
+      "guid": "5e888add4a1dfbb867fb56ba6a7513ea",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:5a0b4f2c04f4bbeccf6be8dfc4694907",
+      "options": {
+        "language": "python",
+        "script": "def main(input_data):\n    department = input_data.get('department', '')\n\n    if department in [\"Audit\", \"Executive Office\", \"HR\"]:\n        return \"10569\"\n    elif department == \"Commercial\":\n        return \"10571\"\n    elif department == \"Finance\":\n        return \"10567\"\n    elif department == \"Legal\":\n        return \"10566\"\n    elif department == \"Operations\":\n        return \"10568\"\n    elif department == \"Risk\":\n        return \"10570\"\n    elif department == \"Technology\":\n        return \"10576\"\n    else:\n        return \"10574\"\n",
+        "input": {
+          "department": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10513.value>>"
+        },
+        "timeout": "10",
+        "requirements": "numpy==1.25"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": "94d07f18c162d3fdd4cea959c1ea1c93e49129ea6eedad1b83edc4d2a14480af",
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::RunScriptAgent",
+      "name": "SET REQUESTER TEAM",
+      "disabled": false,
+      "description": "",
+      "guid": "2e9670cb7531da9d4510afa003e714bf",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:5a0b4f2c04f4bbeccf6be8dfc4694907",
+      "options": {
+        "language": "python",
+        "script": "def main(input_data):\n    department = input_data.get('department', '')\n\n    if department in [\"Audit\", \"Executive Office\", \"HR\"]:\n        return \"10569\"\n    elif department == \"Commercial\":\n        return \"10571\"\n    elif department == \"Finance\":\n        return \"10567\"\n    elif department == \"Legal\":\n        return \"10566\"\n    elif department == \"Operations\":\n        return \"10568\"\n    elif department == \"Risk\":\n        return \"10570\"\n    elif department == \"Technology\":\n        return \"10576\"\n    else:\n        return \"10574\"\n",
+        "input": {
+          "department": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10513.value>>"
+        },
+        "timeout": "10",
+        "requirements": "numpy==1.25"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": "94d07f18c162d3fdd4cea959c1ea1c93e49129ea6eedad1b83edc4d2a14480af",
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "PARSE INCIDENT",
+      "disabled": false,
+      "description": null,
+      "guid": "1d9d15b6de02e5b7e750b42a5e291226",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": {
+          "key": "<<receive_jira_ticket_webhook.body.issue.key>>",
+          "summary": "<<receive_jira_ticket_webhook.body.issue.fields.summary>>",
+          "description": "<<receive_jira_ticket_webhook.body.issue.fields.description>>",
+          "reporter": "<<receive_jira_ticket_webhook.body.issue.fields.reporter.displayName>>",
+          "priority": "<<receive_jira_ticket_webhook.body.issue.fields.priority.name>>",
+          "market": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10103.id>>",
+          "country": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10114[0].id>>",
+          "project": "11390",
+          "squad": "11618",
+          "requester_team": "<<set_requester_team.output>>",
+          "attachment": "<<receive_jira_ticket_webhook.body.issue.fields.attachment>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::RunScriptAgent",
+      "name": "SET REQUESTER TEAM",
+      "disabled": false,
+      "description": "",
+      "guid": "435783a5f1c74d0848e2df3e32c23069",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:5a0b4f2c04f4bbeccf6be8dfc4694907",
+      "options": {
+        "language": "python",
+        "script": "def main(input_data):\n    department = input_data.get('department', '')\n\n    if department in [\"Audit\", \"Executive Office\", \"HR\"]:\n        return \"10569\"\n    elif department == \"Commercial\":\n        return \"10571\"\n    elif department == \"Finance\":\n        return \"10567\"\n    elif department == \"Legal\":\n        return \"10566\"\n    elif department == \"Operations\":\n        return \"10568\"\n    elif department == \"Risk\":\n        return \"10570\"\n    elif department == \"Technology\":\n        return \"10576\"\n    else:\n        return \"10574\"\n",
+        "input": {
+          "department": "<<receive_jira_ticket_webhook.body.issue.fields.customfield_10513.value>>"
+        },
+        "timeout": "10",
+        "requirements": "numpy==1.25"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": "94d07f18c162d3fdd4cea959c1ea1c93e49129ea6eedad1b83edc4d2a14480af",
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "GET FORM",
+      "disabled": false,
+      "description": "Retrieves a full list of all fields both custom and System.",
+      "guid": "62ed36be0340978d289c2dee93f981a2",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "url": "https://directa24.atlassian.net/rest/api/2/issue/<<parse_incident.key>>/properties/proforma.forms.i1",
+        "content_type": "application_json",
+        "method": "get",
+        "basic_auth": [
+          "<<CREDENTIAL.jira_integrations_username>>",
+          "<<CREDENTIAL.jira_integrations_api_token>>"
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": "dc9123f6ecbecb80f53fb3bebe282100ff0d6b6257a1780f8ac20545daf4a410",
+        "created_from_template_version": 1,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "PARSE FORM",
+      "disabled": false,
+      "description": null,
+      "guid": "fb11a7b0d782a99a18415ae4cccbedcb",
+      "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:0c5440c22cdcba04367f1a26c6226c27",
+      "options": {
+        "mode": "message_only",
+        "loop": false,
+        "payload": "Gateway/Processor name: <<get_pr_form.body.value.state.answers['84'].text>>"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": false,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null,
+        "template_tags": []
+      },
+      "width": null,
+      "schedule": null
+    }
+  ],
+  "diagram_notes": [
+    {
+      "content": "When a LimePay's Incident(PR) advances to \"in analysis\" a webhook is sent here, and we create the ITPS and send a slack message to notify about it.",
+      "position": [
+        30,
+        75
+      ],
+      "guid": "7b5be14ebaa39d872bcb38d0b3d81971",
+      "width": 270
+    },
+    {
+      "content": "When an Finance's Incident(PR) advances to \"in analysis\" a webhook is sent here, and we create the ITPS and send a slack message to notify about it.",
+      "position": [
+        1545,
+        60
+      ],
+      "guid": "7639094c434ebf1b1e248fc5d82d8ae1",
+      "width": 270
+    },
+    {
+      "content": "When an Fraud's Incident(PR) advances to \"in analysis\" a webhook is sent here, and we create the ITPS and send a slack message to notify about it.",
+      "position": [
+        765,
+        75
+      ],
+      "guid": "67881b1bc10cbd62e42bcb8a584452cc",
+      "width": 270
+    }
+  ],
+  "links": [
+    {
+      "source": 0,
+      "receiver": 2
+    },
+    {
+      "source": 1,
+      "receiver": 4
+    },
+    {
+      "source": 2,
+      "receiver": 14
+    },
+    {
+      "source": 3,
+      "receiver": 1
+    },
+    {
+      "source": 5,
+      "receiver": 7
+    },
+    {
+      "source": 7,
+      "receiver": 17
+    },
+    {
+      "source": 8,
+      "receiver": 6
+    },
+    {
+      "source": 9,
+      "receiver": 10
+    },
+    {
+      "source": 10,
+      "receiver": 15
+    },
+    {
+      "source": 11,
+      "receiver": 12
+    },
+    {
+      "source": 13,
+      "receiver": 11
+    },
+    {
+      "source": 14,
+      "receiver": 3
+    },
+    {
+      "source": 15,
+      "receiver": 13
+    },
+    {
+      "source": 16,
+      "receiver": 8
+    },
+    {
+      "source": 17,
+      "receiver": 16
+    },
+    {
+      "source": 18,
+      "receiver": 19
+    }
+  ],
+  "diagram_layout": "{\"98b8ea18306f7c6e0408c36f0579fc58\":[30,210],\"4b7fc12f0efb5d4b9ba3abaf18ded56e\":[30,570],\"2145315e4f4a1585e23cd272e28afbfc\":[30,300],\"855c9f3a804f901c9455b1c789c7a4b8\":[30,480],\"f5dc75284ec58cfd1dc41db470f94c9a\":[30,660],\"27d999eb665874fa74122dac57da3fe9\":[1545,195],\"f57c7984d223075c227190449854bd16\":[1545,570],\"74b4c35908c2aebab2436560774f9ea9\":[1545,270],\"477a50044d91148be3c2be48002b1e20\":[1545,495],\"14d25e68afc9fb61133fb66e95a66004\":[780,210],\"07ac8030eae568a6a1f9873dc740004a\":[780,300],\"7f45347cee4039b857e85178e6b22ecd\":[780,570],\"572b73f49b22fec12d008cf54345d7e5\":[780,660],\"5f1796b62f1d5503a6cedd16f5c09728\":[780,480],\"5e888add4a1dfbb867fb56ba6a7513ea\":[30,390],\"2e9670cb7531da9d4510afa003e714bf\":[780,390],\"1d9d15b6de02e5b7e750b42a5e291226\":[1545,420],\"435783a5f1c74d0848e2df3e32c23069\":[1545,345],\"62ed36be0340978d289c2dee93f981a2\":[1755,480],\"fb11a7b0d782a99a18415ae4cccbedcb\":[1755,555]}",
+  "send_to_story_enabled": false,
+  "entry_agent_guid": null,
+  "exit_agent_guids": [],
+  "exit_agent_guid": null,
+  "api_entry_action_guids": [],
+  "api_exit_action_guids": [],
+  "keep_events_for": 604800,
+  "reporting_status": true,
+  "send_to_story_access": null,
+  "story_library_metadata": {},
+  "parent_only_send_to_story": false,
+  "monitor_failures": false,
+  "send_to_stories": [],
+  "synchronous_webhooks_enabled": false,
+  "send_to_story_access_source": 0,
+  "send_to_story_skill_use_requires_confirmation": true,
+  "pages": [],
+  "tags": [],
+  "time_saved_unit": "minutes",
+  "time_saved_value": 0,
+  "origin_story_identifier": "cloud:c9f44b0e789e24e2f91857c3513699cd:5a0b4f2c04f4bbeccf6be8dfc4694907",
+  "integration_product": null,
+  "integration_vendor": null,
+  "llm_product_instructions": "",
+  "exported_at": "2024-11-07T13:01:56Z",
+  "icon": ":appomni:",
+  "integrations": []
+}
